@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { RotateCw } from "lucide-react";
+import { Link } from "react-router-dom";
+import { PencilLine, RotateCw } from "lucide-react";
 import { PageHeader, SuitRule } from "@/components/Bits";
 import WeekCard from "@/components/archive/WeekCard";
+import WeekEditor from "@/components/archive/WeekEditor";
+import { AddQuarter, AddWeek } from "@/components/archive/AddWeek";
+import { useOfficer } from "@/hooks/useOfficer";
 import { useArchiveWeeks } from "@/lib/archiveApi";
 import { getSupabase } from "@/lib/supabase";
 import {
@@ -33,6 +37,7 @@ const Archive = () => {
   }, [years, year]);
 
   const selected = years.find((y) => y.year === year) ?? years[0];
+  const { isOfficer, signOut } = useOfficer();
 
   return (
     <>
@@ -48,8 +53,31 @@ const Archive = () => {
         lede="What we taught each week, what it looked like, and the full notes if you want to catch up on a session you missed."
       />
 
+      {isOfficer ? (
+        <div className="sticky top-[70px] z-40 border-b-2 border-ink bg-gold">
+          <div className="container flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 font-body text-sm text-ink">
+            <span className="inline-flex items-center gap-2 font-bold">
+              <PencilLine className="h-4 w-4" /> Editing on — changes save automatically
+            </span>
+            <span className="flex gap-4">
+              <Link to="/officers" className="font-bold underline-offset-2 hover:underline">
+                Officers
+              </Link>
+              <button type="button" onClick={() => void signOut()} className="font-bold underline-offset-2 hover:underline">
+                Sign out
+              </button>
+            </span>
+          </div>
+        </div>
+      ) : null}
+
       <section className="min-h-[50vh] border-b-2 border-ink bg-cream py-14 md:py-20">
         <div className="container">
+          {isOfficer && !isLoading && !isError ? (
+            <div className="mb-10">
+              <AddQuarter years={years.map((y) => y.year)} onCreated={setYear} />
+            </div>
+          ) : null}
           {!connected ? (
             <Notice
               title="The archive isn't connected yet."
@@ -76,7 +104,11 @@ const Archive = () => {
           ) : !selected ? (
             <Notice
               title="The archive starts this quarter."
-              body="Check back after Friday — each session's lesson and photos go up here."
+              body={
+                isOfficer
+                  ? "Add the first quarter above, then fill in each Friday as it happens."
+                  : "Check back after Friday — each session's lesson and photos go up here."
+              }
             />
           ) : (
             <>
@@ -116,9 +148,12 @@ const Archive = () => {
                       </span>
                     </h2>
                     <div className="space-y-6">
-                      {q.weeks.map((w) => (
-                        <WeekCard key={w.id} week={w} />
-                      ))}
+                      {isOfficer ? (
+                        <AddWeek year={selected.year} quarter={q.quarter} weeks={q.weeks} />
+                      ) : null}
+                      {q.weeks.map((w) =>
+                        isOfficer ? <WeekEditor key={w.id} week={w} /> : <WeekCard key={w.id} week={w} />,
+                      )}
                     </div>
                   </section>
                 ))}
