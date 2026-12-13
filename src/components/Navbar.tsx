@@ -9,6 +9,8 @@ const navLinks = [
   { path: "/", label: "Home" },
   { path: "/about", label: "The Game" },
   { path: "/events", label: "Sessions" },
+  { path: "/archive", label: "Archive" },
+  { path: "/resources", label: "Resources" },
   { path: "/join", label: "Join" },
 ];
 
@@ -49,7 +51,7 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop nav */}
-        <ul className="hidden items-center gap-9 md:flex">
+        <ul className="hidden items-center gap-5 lg:flex lg:gap-7 xl:gap-9">
           {navLinks.map((link) => (
             <li key={link.path}>
               <Link
@@ -72,7 +74,7 @@ const Navbar = () => {
 
         {/* Both channels carry equal weight — the club is about evenly split
             between them — so the one button points at the Join page instead. */}
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-4 lg:flex">
           <a
             href={CLUB.instagram}
             target="_blank"
@@ -102,7 +104,7 @@ const Navbar = () => {
         {/* Mobile toggle */}
         <button
           type="button"
-          className="-mr-2 p-2 text-cream md:hidden"
+          className="-mr-2 p-2 text-cream lg:hidden"
           onClick={() => setIsOpen((v) => !v)}
           aria-expanded={isOpen}
           aria-controls="mobile-nav"
@@ -116,7 +118,7 @@ const Navbar = () => {
       {isOpen && (
         <div
           id="mobile-nav"
-          className="suit-lattice border-t-2 border-ink bg-blue-deep md:hidden"
+          className="suit-lattice border-t-2 border-ink bg-blue-deep lg:hidden"
         >
           <ul className="container flex flex-col py-2">
             {navLinks.map((link) => (

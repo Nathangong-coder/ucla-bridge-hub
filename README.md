@@ -24,6 +24,8 @@ npm run dev      # http://localhost:8080
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` locally |
 | `npm run lint` | ESLint over the whole project |
+| `npm test` | Unit tests (Vitest) |
+| `node scripts/check-links.mjs` | Checks every link on the Resources page still loads |
 
 Stack: **Vite + React 18 + TypeScript + Tailwind CSS**, with [shadcn/ui](https://ui.shadcn.com/) primitives and React Router.
 
@@ -38,7 +40,9 @@ Almost everything an officer needs to change lives in **one file**: [`src/lib/cl
 | Meeting day, time, or room | `CLUB.meets` in `src/lib/club.ts` |
 | Discord invite or Instagram handle | `CLUB.discord` / `CLUB.instagram` |
 | The stipend amount or its condition | `CLUB.pay` |
-| The "learn bridge elsewhere" links | `RESOURCES` in the same file |
+| Resources page links and practice problems | [`src/lib/resources.ts`](src/lib/resources.ts), then run `npm test` and `node scripts/check-links.mjs` |
+| Archive write-ups and photos | On the site: sign in at `/officers` (footer → "Officer login"), then edit on `/archive` |
+| Who can edit the archive | The `officers` table (see below) |
 | Photos | Drop optimised JPEGs in `src/assets/photos/`, then update the imports at the top of the relevant page |
 | Page copy | The page files in `src/pages/` |
 
@@ -48,7 +52,11 @@ Because the meeting details are read from `CLUB.meets` everywhere, changing the 
 
 ```
 src/
-  lib/club.ts            All club facts + the curated bridge resources
+  lib/club.ts            All club facts
+  lib/resources.ts       Resources page: links by level and skill, practice problems
+  lib/archive.ts         Archive types and sorting (pure, tested)
+  lib/archiveApi.ts      Archive reads/writes and photo upload (Supabase)
+  lib/supabase.ts        Database client — null until Lovable Cloud is on
   components/
     BearMark.tsx         The club bear, traced from the printed flyer (one SVG path)
     Navbar.tsx           Sticky nav
@@ -61,12 +69,30 @@ src/
     AboutPage.tsx        /about  → "The Game"
     Events.tsx           /events → "Sessions"
     JoinUs.tsx           /join
+    Archive.tsx          /archive   — public, editable in place by officers
+    Resources.tsx        /resources — study guide by level + practice problems
+    Officers.tsx         /officers  — officer login and attendance sheet
     NotFound.tsx
   assets/photos/         Club photos, resized to 1400px and compressed
   index.css              Design tokens — colours, type, the reusable flyer devices
 public/                  Favicons (the bear), robots.txt
 source-images/           Original full-res photos and flyers (gitignored, not deployed)
 ```
+
+### Turning on the archive (one time)
+
+The Archive and officer login need a database. The site uses Lovable's built-in Supabase ("Lovable Cloud"). Until it's on, `/archive` and `/officers` show a friendly "not connected yet" message.
+
+1. **Enable Cloud.** In the Lovable project, open Cloud and turn it on. Lovable writes `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` into `.env`.
+2. **Create the tables.** In Lovable's chat, ask: *"Apply the SQL migration in `supabase/migrations/20261213000000_archive.sql`."* It creates the archive tables, the `archive-photos` bucket, and the permissions: anyone can read the archive, only officers can write.
+3. **Keep email confirmation on.** In Cloud → Auth settings, make sure **Confirm email** is enabled (don't let Lovable turn on auto-confirm). Officer access is matched on email, so without confirmation anyone could sign up with an officer's address first.
+4. **Make yourself an officer.** Create and confirm your account at `/officers` *before* your email goes on the list, then ask Lovable's chat to run
+   `insert into public.officers (email) values ('your-email@g.ucla.edu');` (lower-case), once per officer.
+5. **Publish** in Lovable.
+
+After that, archive edits made on the site go live immediately with no republishing. Only code changes need the Publish button.
+
+On `/officers`, paste the attendance Google Sheet's link once. The page embeds it and keeps an "Open in Google Sheets" button, since iPhones often block the embedded view. Who can see the sheet is still controlled by its Google sharing settings.
 
 ### Design system
 

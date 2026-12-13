@@ -8,6 +8,8 @@ const pages = [
   { path: "/", label: "Home" },
   { path: "/about", label: "The Game" },
   { path: "/events", label: "Sessions" },
+  { path: "/archive", label: "Archive" },
+  { path: "/resources", label: "Resources" },
   { path: "/join", label: "Join" },
 ];
 
@@ -42,6 +44,12 @@ const Footer = () => (
               </li>
             ))}
           </ul>
+          <Link
+            to="/officers"
+            className="mt-6 inline-block font-body text-[0.8rem] text-cream/35 transition-colors hover:text-gold"
+          >
+            Officer login
+          </Link>
         </nav>
 
         {/* Elsewhere */}
