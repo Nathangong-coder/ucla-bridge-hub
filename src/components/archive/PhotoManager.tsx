@@ -11,7 +11,7 @@ import {
   updatePhoto,
   uploadPhotos,
 } from "@/lib/archiveApi";
-import type { ArchivePhoto, ArchiveWeek } from "@/lib/archive";
+import { movePhoto, type ArchivePhoto, type ArchiveWeek } from "@/lib/archive";
 
 type Upload = { key: string; file: File; preview: string; error: string | null };
 
@@ -148,14 +148,10 @@ const PhotoManager = ({ week }: { week: ArchiveWeek }) => {
   };
 
   const move = async (i: number, dir: -1 | 1) => {
-    const a = week.photos[i];
-    const b = week.photos[i + dir];
-    if (!a || !b) return;
-    // Positions can collide after deletes; fall back to the list index.
-    const pa = a.position === b.position ? i : a.position;
-    const pb = a.position === b.position ? i + dir : b.position;
+    const changes = movePhoto(week.photos, i, dir);
+    if (!changes.length) return;
     try {
-      await Promise.all([updatePhoto(a.id, { position: pb }), updatePhoto(b.id, { position: pa })]);
+      await Promise.all(changes.map((c) => updatePhoto(c.id, { position: c.position })));
     } catch (e) {
       toast.error(`Couldn't reorder: ${(e as Error).message}`);
     }

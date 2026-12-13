@@ -24,6 +24,7 @@ export type ArchivePhoto = {
   path: string;
   caption: string | null;
   position: number;
+  created_at?: string;
 };
 
 export type ArchiveWeek = {
@@ -58,6 +59,34 @@ function compareWeeks(a: ArchiveWeek, b: ArchiveWeek): number {
   return b.week - a.week || desc(a.session_date, b.session_date) || desc(a.created_at, b.created_at);
 }
 
+function comparePhotos(a: ArchivePhoto, b: ArchivePhoto): number {
+  return (
+    a.position - b.position ||
+    (a.created_at ?? "").localeCompare(b.created_at ?? "") ||
+    a.id.localeCompare(b.id)
+  );
+}
+
+/**
+ * Move photo `i` one place left or right. Returns the new position of every
+ * photo whose position changes — renumbering all of them (0, 1, 2…) so any
+ * earlier ties or gaps can't make the move a no-op.
+ */
+export function movePhoto(
+  photos: ArchivePhoto[],
+  i: number,
+  dir: -1 | 1,
+): { id: string; position: number }[] {
+  const j = i + dir;
+  if (j < 0 || j >= photos.length) return [];
+  const order = [...photos];
+  [order[i], order[j]] = [order[j], order[i]];
+  return order
+    .map((p, position) => ({ id: p.id, position, was: p.position }))
+    .filter((p) => p.position !== p.was)
+    .map(({ id, position }) => ({ id, position }));
+}
+
 /** Years newest first; within a year, the latest quarter first; weeks newest first. */
 export function groupWeeks(weeks: ArchiveWeek[]): YearGroup[] {
   const years = new Map<number, Map<Quarter, ArchiveWeek[]>>();
@@ -66,7 +95,7 @@ export function groupWeeks(weeks: ArchiveWeek[]): YearGroup[] {
     years.set(w.academic_year, quarters);
     const list = quarters.get(w.quarter) ?? [];
     quarters.set(w.quarter, list);
-    list.push({ ...w, photos: [...w.photos].sort((p, q) => p.position - q.position) });
+    list.push({ ...w, photos: [...w.photos].sort(comparePhotos) });
   }
   return [...years.entries()]
     .sort(([a], [b]) => b - a)

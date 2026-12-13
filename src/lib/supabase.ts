@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { makeKeepaliveFetch } from "@/lib/writeCheck";
 
 /**
  * The archive's backend is Lovable Cloud (Supabase). Turning Cloud on in the
@@ -19,6 +20,8 @@ export function getSupabase(): SupabaseClient | null {
   if (!url || !key) return null;
   client = createClient(url, key, {
     auth: { persistSession: true, autoRefreshToken: true },
+    // Autosaves fired as the page closes still reach the server.
+    global: { fetch: makeKeepaliveFetch((input, init) => fetch(input, init)) },
   });
   return client;
 }

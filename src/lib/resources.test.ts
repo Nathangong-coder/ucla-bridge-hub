@@ -43,6 +43,27 @@ describe("resource links", () => {
   });
 });
 
+describe("novice explainer", () => {
+  it("explains scoring, including what a game is", () => {
+    const scoring = NOVICE.steps.find((s) => s.title === "Scoring");
+    expect(scoring?.body).toMatch(/3NT/);
+    expect(scoring?.body).toMatch(/slam/i);
+  });
+});
+
+describe("problem explanations", () => {
+  const byId = (id: string) => PROBLEMS.find((p) => p.id === id)!;
+  it("says 13 points is too few for 1NT rather than inventing a shape rule", () => {
+    expect(byId("b-open-major").explanation).toMatch(/too few for 1NT/);
+  });
+  it("shows dummy's heart king, which is why the heart switch through it works", () => {
+    expect(byId("a-suitpref").prompt).toMatch(/♥K/);
+  });
+  it("doesn't claim the king is always lost", () => {
+    expect(byId("a-cover").explanation).not.toMatch(/whatever you do/);
+  });
+});
+
 describe("cardsIn", () => {
   it("counts a ten written as T and ignores a void dash", () => {
     expect(cardsIn({ S: "AKT", H: "—", D: "2", C: "" })).toEqual(["SA", "SK", "ST", "D2"]);

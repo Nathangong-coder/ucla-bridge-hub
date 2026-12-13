@@ -113,6 +113,10 @@ export const NOVICE = {
       body: "Whoever first named the final contract's suit for the winning side is declarer. Their partner lays all their cards face up on the table as the dummy, and declarer plays both hands. The player to declarer's left makes the opening lead.",
     },
     {
+      title: "Scoring",
+      body: "Make your contract and your side scores; fall short and the other side scores for every trick you're down. The big bonus is for bidding and making game: 3NT, 4♥, 4♠, 5♣ or 5♦, which is why so many auctions stop at exactly those levels. Anything lower is a part-score, worth far less. Bid and make 6 for a small slam, or all 13 tricks at the seven level for a grand slam, and the bonus is bigger again.",
+    },
+    {
       title: "Counting your hand",
       body: "To judge how high to bid, count high-card points: ace 4, king 3, queen 2, jack 1. There are 40 in the deck. About 12–13 is enough to open the bidding, and two hands with 25 between them usually make a game.",
     },
@@ -456,7 +460,7 @@ export const PROBLEMS: Problem[] = [
     hand: { S: "KQ953", H: "A4", D: "K72", C: "J86" },
     options: ["Pass", "1♠", "1NT", "2♠"],
     answer: 1,
-    explanation: "13 high-card points and five spades: open 1♠. Open your five-card major rather than 1NT with this shape. 2♠ would be a weak two-bid, showing six spades and fewer points.",
+    explanation: "13 high-card points and five spades: open 1♠. 13 points is too few for 1NT (15–17), so open your five-card major. 2♠ would be a weak two-bid, showing six spades and fewer points.",
   },
   {
     id: "b-open-nt",
@@ -645,10 +649,10 @@ export const PROBLEMS: Problem[] = [
     id: "a-suitpref",
     level: "advanced",
     skill: "defense",
-    prompt: "Against 4♠, partner leads the ♦A and dummy has a singleton diamond. You hold ♦9 7 5 3 2 and the ♥A Q. Which diamond do you play?",
+    prompt: "Against 4♠, partner leads the ♦A. Dummy has a singleton diamond and ♥K 6 4. You hold ♦9 7 5 3 2 and the ♥A Q, sitting over dummy's king. Which diamond do you play?",
     options: ["♦9", "♦5", "♦2"],
     answer: 0,
-    explanation: "With a singleton in dummy, attitude and count signals tell partner nothing useful, so your card is suit preference. A high card asks for the higher of the other two side suits (hearts), and a low one for the lower (clubs). The ♦9 asks for the heart switch.",
+    explanation: "With a singleton in dummy, attitude and count signals tell partner nothing useful, so your card is suit preference. A high card asks for the higher of the other two side suits (hearts), and a low one for the lower (clubs). The ♦9 asks for a heart switch, through dummy's king to your ace-queen.",
   },
   {
     id: "a-cover",
@@ -657,7 +661,7 @@ export const PROBLEMS: Problem[] = [
     prompt: "Dummy has ♥Q J T 9 and declarer leads the ♥Q from dummy. You hold ♥K 7 4 right behind it. What do you play?",
     options: ["Cover with the ♥K", "Play low"],
     answer: 1,
-    explanation: "Cover an honor with an honor only when it might promote a card for your side, and with J-10-9 behind the queen in dummy there's nothing to promote. If declarer has the ace, your king is lost whatever you do. If partner has it, covering wastes your king and partner's ace on the same trick. The rule of thumb: cover the last of touching honors, not the first.",
+    explanation: "Cover an honor with an honor only when it might promote a card for your side. With J-10-9 behind the queen in dummy there's nothing to promote, so covering can't gain. If partner has the ace, it costs: your king and partner's ace fall on the same trick. The rule of thumb: cover the last of touching honors, not the first.",
   },
   {
     id: "a-drop",

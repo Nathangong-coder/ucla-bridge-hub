@@ -85,9 +85,10 @@ The Archive and officer login need a database. The site uses Lovable's built-in 
 
 1. **Enable Cloud.** In the Lovable project, open Cloud and turn it on. Lovable writes `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` into `.env`.
 2. **Create the tables.** In Lovable's chat, ask: *"Apply the SQL migration in `supabase/migrations/20261213000000_archive.sql`."* It creates the archive tables, the `archive-photos` bucket, and the permissions: anyone can read the archive, only officers can write.
-3. **Make yourself an officer.** Create an account at `/officers`, then ask Lovable's chat to run
+3. **Keep email confirmation on.** In Cloud → Auth settings, make sure **Confirm email** is enabled (don't let Lovable turn on auto-confirm). Officer access is matched on email, so without confirmation anyone could sign up with an officer's address first.
+4. **Make yourself an officer.** Create and confirm your account at `/officers` *before* your email goes on the list, then ask Lovable's chat to run
    `insert into public.officers (email) values ('your-email@g.ucla.edu');` (lower-case), once per officer.
-4. **Publish** in Lovable.
+5. **Publish** in Lovable.
 
 After that, archive edits made on the site go live immediately with no republishing. Only code changes need the Publish button.
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
+import { flushAllAutosaves } from "@/lib/autosave";
 
 /**
  * Who's looking at the page? Anyone can make an account, but only emails on
@@ -67,6 +68,8 @@ export function useOfficer() {
   );
 
   const signOut = useCallback(async () => {
+    // Save anything still being typed while we still have the session.
+    await flushAllAutosaves();
     await sb?.auth.signOut();
   }, [sb]);
 

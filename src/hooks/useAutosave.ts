@@ -18,6 +18,7 @@ export function useAutosave<T>(save: (v: T) => Promise<void>, delayMs = 800) {
 
   useEffect(() => {
     const saver = saverRef.current!;
+    saver.track();
     const onVisibility = () => {
       if (document.visibilityState === "hidden") void saver.flush();
     };
@@ -27,7 +28,7 @@ export function useAutosave<T>(save: (v: T) => Promise<void>, delayMs = 800) {
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
-      void saver.flush();
+      void saver.close();
     };
   }, []);
 

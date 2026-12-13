@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Autosaver, type SaveStatus } from "./autosave";
+import { Autosaver, flushAllAutosaves, type SaveStatus } from "./autosave";
 
 describe("Autosaver", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -62,5 +62,29 @@ describe("Autosaver", () => {
     a.dispose();
     await vi.advanceTimersByTimeAsync(2000);
     expect(save).not.toHaveBeenCalled();
+  });
+});
+
+describe("flushAllAutosaves", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("saves every pending edit right away — used before signing out", async () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    const a = new Autosaver<string>(save, () => {});
+    a.push("last words");
+    await flushAllAutosaves();
+    expect(save).toHaveBeenCalledWith("last words");
+    await a.close();
+  });
+
+  it("forgets savers once they're closed", async () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    const a = new Autosaver<string>(save, () => {});
+    await a.close();
+    a.push("after close");
+    await flushAllAutosaves();
+    expect(save).not.toHaveBeenCalled();
+    a.dispose();
   });
 });

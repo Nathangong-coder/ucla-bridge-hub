@@ -7,6 +7,10 @@
 -- Anyone can READ the archive. Only signed-in accounts whose email is in
 -- `officers` can write. The officer list and club settings (the attendance
 -- sheet link) are visible to officers only.
+--
+-- IMPORTANT: officer access is matched on the account's email, so keep
+-- "Confirm email" ON in Cloud -> Auth settings. With auto-confirm on, anyone
+-- could sign up with an officer's address before they do and get officer access.
 
 -- ---------------------------------------------------------------------------
 -- Tables
@@ -122,6 +126,14 @@ create policy "officers manage settings" on public.club_settings
 insert into storage.buckets (id, name, public)
 values ('archive-photos', 'archive-photos', true)
 on conflict (id) do update set public = true;
+
+-- Storage's remove() deletes with RETURNING, which needs SELECT as well as
+-- DELETE; without this, deleting a photo silently leaves the file online.
+-- (Public viewing doesn't need it — the bucket itself is public.)
+drop policy if exists "officers read archive photo objects" on storage.objects;
+create policy "officers read archive photo objects" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'archive-photos' and public.is_officer());
 
 drop policy if exists "officers upload archive photos" on storage.objects;
 create policy "officers upload archive photos" on storage.objects

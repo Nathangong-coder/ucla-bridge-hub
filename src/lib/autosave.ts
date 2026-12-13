@@ -2,6 +2,13 @@ export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "error";
 
 const NOTHING = Symbol("nothing");
 
+/** Every live saver, so "Sign out" can save pending edits before the session goes. */
+const live = new Set<Autosaver<unknown>>();
+
+export async function flushAllAutosaves(): Promise<void> {
+  await Promise.all([...live].map((s) => s.flush()));
+}
+
 /**
  * Debounced save: keeps only the latest value, saves it once typing has
  * paused for `delayMs`, and never runs two saves at once (so an older value
@@ -17,7 +24,9 @@ export class Autosaver<T> {
     private readonly save: (v: T) => Promise<void>,
     private readonly onStatus: (s: SaveStatus) => void,
     private readonly delayMs = 800,
-  ) {}
+  ) {
+    live.add(this as Autosaver<unknown>);
+  }
 
   push(v: T): void {
     this.pending = v;
@@ -45,6 +54,18 @@ export class Autosaver<T> {
   dispose(): void {
     this.clearTimer();
     this.pending = NOTHING;
+    live.delete(this as Autosaver<unknown>);
+  }
+
+  /** (Re)start tracking — React may unmount and remount the same saver. */
+  track(): void {
+    live.add(this as Autosaver<unknown>);
+  }
+
+  /** Save whatever is pending, then stop tracking this saver. */
+  async close(): Promise<void> {
+    live.delete(this as Autosaver<unknown>);
+    await this.flush();
   }
 
   private run(v: T): Promise<void> {

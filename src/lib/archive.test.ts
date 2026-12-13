@@ -7,6 +7,7 @@ import {
   paragraphs,
   safeHttpUrl,
   weekLabel,
+  movePhoto,
   type ArchiveWeek,
 } from "./archive";
 
@@ -114,5 +115,34 @@ describe("weekLabel", () => {
   });
   it("adds the date without shifting it a day", () => {
     expect(weekLabel({ week: 3, session_date: "2026-10-16" })).toBe("Week 3 · Oct 16");
+  });
+});
+
+describe("movePhoto", () => {
+  const ph = (id: string, position: number) => ({ id, week_id: "w", path: id, caption: null, position });
+
+  it("renumbers so tied positions can't block a move, writing only what changed", () => {
+    const photos = [ph("a", 1), ph("b", 2), ph("c", 2)];
+    // New order a, c, b → positions 0, 1, 2. b is already at 2, so it isn't rewritten.
+    expect(movePhoto(photos, 2, -1)).toEqual([
+      { id: "a", position: 0 },
+      { id: "c", position: 1 },
+    ]);
+  });
+
+  it("does nothing at the ends", () => {
+    expect(movePhoto([ph("a", 0), ph("b", 1)], 0, -1)).toEqual([]);
+  });
+});
+
+describe("groupWeeks photo ties", () => {
+  it("breaks equal positions by upload time so the order is stable", () => {
+    const w = wk({
+      photos: [
+        { id: "late", week_id: "x", path: "b", caption: null, position: 0, created_at: "2026-10-02T00:00:00Z" },
+        { id: "early", week_id: "x", path: "a", caption: null, position: 0, created_at: "2026-10-01T00:00:00Z" },
+      ],
+    });
+    expect(groupWeeks([w])[0].quarters[0].weeks[0].photos.map((p) => p.id)).toEqual(["early", "late"]);
   });
 });

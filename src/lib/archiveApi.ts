@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSupabase, PHOTO_BUCKET } from "@/lib/supabase";
 import { resizeImage } from "@/lib/images";
+import { requireRemoved, requireRows } from "@/lib/writeCheck";
 import type { ArchivePhoto, ArchiveWeek, Quarter } from "@/lib/archive";
 
 export const ARCHIVE_KEY = ["archive"] as const;
@@ -54,15 +55,16 @@ export type WeekPatch = Partial<
 >;
 
 export async function updateWeek(id: string, patch: WeekPatch): Promise<void> {
-  check(await db().from("archive_weeks").update(patch).eq("id", id));
+  requireRows(check(await db().from("archive_weeks").update(patch).eq("id", id).select("id")), "this week");
 }
 
 export async function deleteWeek(week: ArchiveWeek): Promise<void> {
   const sb = db();
   if (week.photos.length) {
-    check(await sb.storage.from(PHOTO_BUCKET).remove(week.photos.map((p) => p.path)));
+    const paths = week.photos.map((p) => p.path);
+    requireRemoved(paths, check(await sb.storage.from(PHOTO_BUCKET).remove(paths)));
   }
-  check(await sb.from("archive_weeks").delete().eq("id", week.id));
+  requireRows(check(await sb.from("archive_weeks").delete().eq("id", week.id).select("id")), "this week");
 }
 
 export type UploadResult = { ok: true; photo: ArchivePhoto } | { ok: false; error: string };
@@ -102,13 +104,13 @@ export async function updatePhoto(
   id: string,
   patch: { caption?: string | null; position?: number },
 ): Promise<void> {
-  check(await db().from("archive_photos").update(patch).eq("id", id));
+  requireRows(check(await db().from("archive_photos").update(patch).eq("id", id).select("id")), "this photo");
 }
 
 export async function deletePhoto(photo: ArchivePhoto): Promise<void> {
   const sb = db();
-  check(await sb.storage.from(PHOTO_BUCKET).remove([photo.path]));
-  check(await sb.from("archive_photos").delete().eq("id", photo.id));
+  requireRemoved([photo.path], check(await sb.storage.from(PHOTO_BUCKET).remove([photo.path])));
+  requireRows(check(await sb.from("archive_photos").delete().eq("id", photo.id).select("id")), "this photo");
 }
 
 export async function getSetting(key: string): Promise<string | null> {
