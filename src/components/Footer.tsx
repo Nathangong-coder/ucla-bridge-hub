@@ -42,6 +42,12 @@ const Footer = () => (
               </li>
             ))}
           </ul>
+          <Link
+            to="/officers"
+            className="mt-6 inline-block font-body text-[0.8rem] text-cream/35 transition-colors hover:text-gold"
+          >
+            Officer login
+          </Link>
         </nav>
 
         {/* Elsewhere */}
