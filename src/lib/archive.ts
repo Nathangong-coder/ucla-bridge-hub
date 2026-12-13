@@ -101,6 +101,14 @@ export function safeHttpUrl(s: string | null): string | null {
   }
 }
 
+/** "Week 3 · Oct 16". Dates are stored as YYYY-MM-DD and parsed as local, so they don't shift a day. */
+export function weekLabel(w: Pick<ArchiveWeek, "week" | "session_date">): string {
+  if (!w.session_date) return `Week ${w.week}`;
+  const [y, m, d] = w.session_date.split("-").map(Number);
+  const date = new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return `Week ${w.week} · ${date}`;
+}
+
 export function paragraphs(s: string): string[] {
   return s
     .split(/\n\s*\n/)

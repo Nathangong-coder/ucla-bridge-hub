@@ -6,6 +6,7 @@ import {
   nextWeekNumber,
   paragraphs,
   safeHttpUrl,
+  weekLabel,
   type ArchiveWeek,
 } from "./archive";
 
@@ -104,5 +105,14 @@ describe("safeHttpUrl", () => {
 describe("paragraphs", () => {
   it("splits on blank lines and drops empties", () => {
     expect(paragraphs("a\n\n\n b \n\n")).toEqual(["a", "b"]);
+  });
+});
+
+describe("weekLabel", () => {
+  it("shows just the week when there's no date", () => {
+    expect(weekLabel({ week: 3, session_date: null })).toBe("Week 3");
+  });
+  it("adds the date without shifting it a day", () => {
+    expect(weekLabel({ week: 3, session_date: "2026-10-16" })).toBe("Week 3 · Oct 16");
   });
 });

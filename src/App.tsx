@@ -9,6 +9,7 @@ import Home from "./pages/Home";
 import AboutPage from "./pages/AboutPage";
 import Events from "./pages/Events";
 import JoinUs from "./pages/JoinUs";
+import Archive from "./pages/Archive";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -27,6 +28,7 @@ const App = () => (
               <Route path="/about" element={<AboutPage />} />
               <Route path="/events" element={<Events />} />
               <Route path="/join" element={<JoinUs />} />
+              <Route path="/archive" element={<Archive />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
