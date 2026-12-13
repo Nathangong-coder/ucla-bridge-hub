@@ -181,7 +181,7 @@ const Resources = () => {
       {/* -------- Level picker -------- */}
       <div className="sticky top-[70px] z-30 border-b-2 border-ink bg-blue-deep">
         <div className="container">
-          <div role="tablist" aria-label="Skill level" className="-mx-4 flex gap-1 overflow-x-auto px-4 py-3 sm:mx-0 sm:px-0">
+          <div role="tablist" aria-label="Skill level" className="-mx-4 flex gap-1 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:mx-0 sm:px-0">
             {LEVEL_ORDER.map((l) => {
               const on = l === level;
               const s = SUIT_FOR[l];
@@ -192,11 +192,11 @@ const Resources = () => {
                   role="tab"
                   aria-selected={on}
                   onClick={() => choose(l)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-lg border-2 px-4 py-2 font-body text-sm font-bold transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-lg border-2 px-2.5 py-2 font-body text-[0.82rem] font-bold transition-colors sm:px-4 sm:text-sm ${
                     on ? "border-ink bg-gold text-ink" : "border-transparent text-cream/75 hover:text-cream"
                   }`}
                 >
-                  <span aria-hidden className={on && s.red ? "text-red" : undefined}>
+                  <span aria-hidden className={`hidden sm:inline ${on && s.red ? "text-red" : ""}`}>
                     {s.glyph}
                   </span>
                   {LEVEL_LABEL[l]}

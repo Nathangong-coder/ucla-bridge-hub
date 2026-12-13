@@ -81,7 +81,7 @@ const ProblemCard = ({
               className={`flex items-center justify-between gap-3 rounded-lg border-2 px-4 py-3 text-left font-body text-[0.97rem] font-bold transition-colors disabled:cursor-default ${state}`}
             >
               <span>
-                <SuitText text={o} />
+                <SuitText text={o} onDark={answered && isAnswer} />
               </span>
               {answered && isAnswer ? <Check className="h-4 w-4 shrink-0" aria-label="Correct answer" /> : null}
               {answered && isPicked && !isAnswer ? <X className="h-4 w-4 shrink-0 text-red" aria-label="Your answer" /> : null}

@@ -1,11 +1,14 @@
 import { displayRanks, suitSegments } from "@/lib/suitText";
 import type { Hand } from "@/lib/resources";
 
-/** Renders text with ♥ ♦ in red, the way a printed bridge column does. */
-export const SuitText = ({ text }: { text: string }) => (
+/**
+ * Renders text with ♥ ♦ in red, the way a printed bridge column does.
+ * `onDark` keeps them in the surrounding colour — red on blue is unreadable.
+ */
+export const SuitText = ({ text, onDark = false }: { text: string; onDark?: boolean }) => (
   <>
     {suitSegments(text).map((s, i) =>
-      s.red ? (
+      s.red && !onDark ? (
         <span key={i} className="text-red">
           {s.text}
         </span>

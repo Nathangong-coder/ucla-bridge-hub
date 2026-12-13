@@ -8,6 +8,8 @@ const pages = [
   { path: "/", label: "Home" },
   { path: "/about", label: "The Game" },
   { path: "/events", label: "Sessions" },
+  { path: "/archive", label: "Archive" },
+  { path: "/resources", label: "Resources" },
   { path: "/join", label: "Join" },
 ];
 
