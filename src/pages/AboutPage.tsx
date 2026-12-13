@@ -7,7 +7,7 @@ import {
   PageHeader,
   PhotoCard,
 } from "@/components/Bits";
-import { CLUB, RESOURCES } from "@/lib/club";
+import { CLUB } from "@/lib/club";
 
 import tablePlay from "@/assets/photos/table-play.jpg";
 import sessionWide from "@/assets/photos/session-wide.jpg";
@@ -308,9 +308,9 @@ const AboutPage = () => (
       </div>
     </section>
 
-    {/* -------- Resources -------- */}
+    {/* -------- Resources teaser -------- */}
     <section className="border-b-2 border-ink bg-cream-deep py-20 md:py-28">
-      <div className="container">
+      <div className="container grid items-end gap-10 lg:grid-cols-[1.3fr_0.7fr]">
         <div className="max-w-2xl">
           <Eyebrow className="text-blue">Between Fridays</Eyebrow>
           <h2 className="mt-4 font-display text-[clamp(2rem,5.5vw,3.4rem)] text-ink">
@@ -319,50 +319,16 @@ const AboutPage = () => (
           <p className="mt-6 font-body text-[1.05rem] leading-relaxed text-ink/75">
             None of this is required reading — we teach from scratch every week.
             But bridge rewards the people who play a few extra hands between
-            sessions, and all of the below is free or nearly so.
+            sessions. We've sorted the best free material by level, from your
+            first hand to squeezes, with problems to test yourself on.
           </p>
         </div>
-
-        <ul className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {RESOURCES.map((r) => (
-            <li key={r.name}>
-              <a
-                href={r.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="keyline group flex h-full flex-col bg-white p-7 transition-transform duration-200 hover:-translate-y-1"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <p className="eyebrow text-blue">{r.kind}</p>
-                  <span
-                    aria-hidden
-                    className={`font-display text-2xl leading-none ${
-                      r.red ? "text-red" : "text-ink"
-                    }`}
-                  >
-                    {r.suit}
-                  </span>
-                </div>
-                <h3 className="mt-3 font-display text-[1.5rem] leading-tight text-ink group-hover:text-blue">
-                  {r.name}
-                </h3>
-                <p className="mt-3 flex-1 font-body text-[0.95rem] leading-relaxed text-ink/70">
-                  {r.body}
-                </p>
-                <p className="mt-5 inline-flex items-center gap-2 font-body text-[0.82rem] font-bold text-blue">
-                  {r.host}
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </p>
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-10 max-w-2xl font-body text-[0.95rem] leading-relaxed text-ink/60">
-          If you only click one, make it the first. Five minutes of Pete will
-          tell you more about whether you want to play this game than anything
-          on this page.
-        </p>
+        <div className="lg:justify-self-end">
+          <ChunkyLink to="/resources">
+            Study guide &amp; problems
+            <ArrowUpRight className="h-[1.15rem] w-[1.15rem]" />
+          </ChunkyLink>
+        </div>
       </div>
     </section>
 
