@@ -14,13 +14,117 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      archive_photos: {
+        Row: {
+          caption: string | null
+          created_at: string
+          id: string
+          path: string
+          position: number
+          week_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          path: string
+          position?: number
+          week_id: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          path?: string
+          position?: number
+          week_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "archive_photos_week_id_fkey"
+            columns: ["week_id"]
+            isOneToOne: false
+            referencedRelation: "archive_weeks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      archive_weeks: {
+        Row: {
+          academic_year: number
+          created_at: string
+          doc_url: string | null
+          id: string
+          quarter: string
+          session_date: string | null
+          summary: string
+          title: string
+          updated_at: string
+          week: number
+        }
+        ComputedFields: never
+        Insert: {
+          academic_year: number
+          created_at?: string
+          doc_url?: string | null
+          id?: string
+          quarter: string
+          session_date?: string | null
+          summary?: string
+          title?: string
+          updated_at?: string
+          week: number
+        }
+        Update: {
+          academic_year?: number
+          created_at?: string
+          doc_url?: string | null
+          id?: string
+          quarter?: string
+          session_date?: string | null
+          summary?: string
+          title?: string
+          updated_at?: string
+          week?: number
+        }
+        Relationships: []
+      }
+      club_settings: {
+        Row: {
+          key: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          value: string
+        }
+        Update: {
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      officers: {
+        Row: {
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_officer: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
